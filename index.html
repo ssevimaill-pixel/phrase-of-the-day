@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17212b">
+<title>Фраза дня</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:24px;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--tg-theme-bg-color,#17212b);
+  color:var(--tg-theme-text-color,#fff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.app{width:100%;max-width:480px;text-align:center}
+.logo{font-size:52px;margin-bottom:12px}
+h1{font-size:27px;margin:0 0 8px}
+.subtitle{color:var(--tg-theme-hint-color,#8796a5);margin-bottom:35px}
+.card{
+  padding:32px 22px;
+  border-radius:24px;
+  background:var(--tg-theme-secondary-bg-color,#232e3c);
+  margin-bottom:22px;
+}
+.label{font-size:13px;color:var(--tg-theme-hint-color,#8796a5);margin-bottom:22px}
+#phrase{font-size:23px;line-height:1.5;font-weight:600}
+#author{margin-top:20px;color:var(--tg-theme-hint-color,#8796a5);font-size:14px}
+button{
+  width:100%;
+  border:0;
+  border-radius:14px;
+  padding:16px;
+  margin:7px 0;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  background:var(--tg-theme-button-color,#2481cc);
+  color:var(--tg-theme-button-text-color,#fff);
+}
+button.secondary{
+  background:var(--tg-theme-secondary-bg-color,#232e3c);
+  color:var(--tg-theme-text-color,#fff);
+}
+.footer{margin-top:25px;font-size:12px;color:var(--tg-theme-hint-color,#8796a5)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo">💬</div>
+  <h1>Фраза дня</h1>
+  <div class="subtitle">Немного вдохновения каждый день</div>
+
+  <div class="card">
+    <div class="label">ФРАЗА ДНЯ</div>
+    <div id="phrase">Загрузка...</div>
+    <div id="author"></div>
+  </div>
+
+  <button onclick="showRandom()">Другая фраза</button>
+  <button class="secondary" onclick="copyPhrase()">Скопировать</button>
+  <button class="secondary" onclick="sharePhrase()">Поделиться</button>
+
+  <div class="footer">Каждый день — новая мысль.</div>
+</div>
+
+<script>
+const phrases = [
+["Начни там, где ты находишься. Используй то, что имеешь. Делай то, что можешь.","Артур Эш"],
+["Успех — это сумма небольших усилий, повторяемых каждый день.","Роберт Кольер"],
+["Образование — самое мощное оружие, которое можно использовать, чтобы изменить мир.","Нельсон Мандела"],
+["Не ошибается тот, кто ничего не делает.","Теодор Рузвельт"],
+["Знание — сила.","Фрэнсис Бэкон"],
+["Будущее зависит от того, что ты делаешь сегодня.","Махатма Ганди"],
+["Лучший способ предсказать будущее — создать его.","Питер Друкер"],
+["Большие дела начинаются с маленьких шагов.","Народная мудрость"],
+["Учиться никогда не поздно.","Народная мудрость"],
+["Трудности готовят обычных людей к необычной судьбе.","К. С. Льюис"],
+["Дорогу осилит идущий.","Народная мудрость"],
+["Всё, что ты можешь представить, реально.","Пабло Пикассо"],
+["Победа принадлежит самому упорному.","Наполеон Бонапарт"],
+["Не бойся совершенства — тебе его не достичь.","Сальвадор Дали"],
+["Мудрость приходит с опытом.","Народная мудрость"],
+["Сложнее всего начать действовать, всё остальное зависит только от упорства.","Амелия Эрхарт"],
+["Качество — это делать что-либо правильно, даже когда никто не смотрит.","Генри Форд"],
+["Каждый эксперт когда-то был новичком.","Народная мудрость"],
+["Успех не окончателен, неудача не фатальна.","Уинстон Черчилль"],
+["Великие достижения требуют времени.","Майя Энджелоу"],
+["Если хочешь изменить мир, начни с себя.","Махатма Ганди"],
+["Самое важное — никогда не переставать задавать вопросы.","Альберт Эйнштейн"],
+["Познание начинается с удивления.","Аристотель"],
+["Действие — ключ к успеху.","Пабло Пикассо"],
+["Не жди. Время никогда не будет идеальным.","Наполеон Хилл"],
+["Мечты не работают, пока не работаешь ты.","Джон Максвелл"],
+["Ошибки — доказательство того, что ты стараешься.","Народная мудрость"],
+["Талант без труда — ничто.","Луций Сенека"],
+["Чем больше я учусь, тем больше понимаю, как мало знаю.","Альберт Эйнштейн"],
+["Терпение и труд всё перетрут.","Народная мудрость"],
+["Сделай сегодня то, за что завтра скажешь себе спасибо.","Народная мудрость"],
+["Невозможное становится возможным, когда ты начинаешь действовать.","Народная мудрость"],
+["Знание имеет смысл только тогда, когда применяется.","Народная мудрость"],
+["Не сравнивай себя с другими. Сравнивай себя вчерашнего с собой сегодняшним.","Народная мудрость"],
+["Каждый день — это новый шанс изменить свою жизнь.","Народная мудрость"],
+["Путь в тысячу миль начинается с первого шага.","Лао-цзы"],
+["Самое ценное в жизни — время.","Теофраст"],
+["Будь собой. Остальные роли уже заняты.","Оскар Уайльд"],
+["Человек способен на многое, если верит в свои силы.","Народная мудрость"],
+["Лучше сделать и пожалеть, чем не сделать и пожалеть.","Народная мудрость"],
+["Вдохновение существует, но оно должно застать тебя за работой.","Пабло Пикассо"],
+["Тот, кто задаёт вопрос, остаётся невеждой пять минут. Тот, кто не задаёт, — остаётся невеждой навсегда.","Конфуций"],
+["Не количество знаний важно, а качество их применения.","Народная мудрость"],
+["Будь изменением, которое хочешь видеть в мире.","Махатма Ганди"],
+["Никогда не поздно стать тем, кем ты мог бы быть.","Джордж Элиот"],
+["Постоянство — основа мастерства.","Народная мудрость"],
+["Верь в себя, и всё станет возможным.","Народная мудрость"],
+["Каждая проблема — это возможность чему-то научиться.","Народная мудрость"],
+["Только тот, кто идёт вперёд, может увидеть новые горизонты.","Народная мудрость"],
+["Жизнь измеряется не количеством вдохов, а моментами, от которых захватывает дух.","Народная мудрость"]
+];
+
+let current = 0;
+
+function showPhrase(index){
+  current = index;
+  document.getElementById("phrase").textContent = "«" + phrases[index][0] + "»";
+  document.getElementById("author").textContent = "— " + phrases[index][1];
+}
+
+function showRandom(){
+  let next;
+  do {
+    next = Math.floor(Math.random() * phrases.length);
+  } while (next === current && phrases.length > 1);
+  showPhrase(next);
+}
+
+function copyPhrase(){
+  const text = "«" + phrases[current][0] + "» — " + phrases[current][1];
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>{
+      alert("Фраза скопирована!");
+    });
+  } else {
+    alert("Не удалось скопировать фразу.");
+  }
+}
+
+function sharePhrase(){
+  const text = "«" + phrases[current][0] + "» — " + phrases[current][1];
+  if(window.Telegram && Telegram.WebApp){
+    Telegram.WebApp.openTelegramLink(
+      "https://t.me/share/url?url=&text=" + encodeURIComponent(text)
+    );
+  } else {
+    window.open("https://t.me/share/url?url=&text=" + encodeURIComponent(text));
+  }
+}
+
+const today = new Date();
+const start = new Date(today.getFullYear(),0,0);
+const day = Math.floor((today-start)/(1000*60*60*24));
+showPhrase(day % phrases.length);
+
+if(window.Telegram && Telegram.WebApp){
+  Telegram.WebApp.ready();
+  Telegram.WebApp.expand();
+}
+</script>
+</body>
+</html>
